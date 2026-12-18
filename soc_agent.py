@@ -1,37 +1,68 @@
+import time
+import os
 import ollama
 import requests
 
-BOT_TOKEN = input("1. BotFather берген TOKENди бул жерге чаптап Enter басыңыз: ").strip()
-CHAT_ID = input("2. @userinfobot берген ID санын бул жерге чаптап Enter басыңыз: ").strip()
+BOT_TOKEN = input("1. Enter your Telegram Bot TOKEN: ").strip()
+CHAT_ID = input("2. Enter your Telegram CHAT_ID: ").strip()
+LOG_FILE = "server.log"
 
-with open("server.log", "r", encoding="utf-8") as f:
-    log_data = f.read()
+def send_telegram_alert(message):
+    base_url = "https://api." + "telegram.org/bot"
+    url = base_url + BOT_TOKEN + "/sendMessage"
+    try:
+        res = requests.post(url, data={"chat_id": CHAT_ID, "text": message}, timeout=10)
+        if res.status_code == 200:
+            print("[ALERT SENT] Security alert successfully dispatched to Telegram!\n")
+        else:
+            print("[ERROR] Telegram API error:", res.text)
+    except Exception as e:
+        print("[ERROR] Connection failed:", e)
 
-print("\nЛогдор текшерилип, Telegram'га жиберилүүдө, күтө туруңуз...\n")
+def analyze_new_logs(new_lines):
+    print(f"\n[DETECTED] New log entries found ({len(new_lines)} line(s)). Analyzing with AI...")
+    logs_text = "".join(new_lines)
+    
+    response = ollama.chat(model='qwen2.5-coder:7b', messages=[
+        {
+            'role': 'system',
+            'content': (
+                'You are a Senior SOC Analyst monitoring real-time logs. '
+                'Analyze the new log lines. If ALL lines represent normal traffic (e.g., 200 OK), '
+                'reply with ONLY the exact word: SAFE. '
+                'If ANY line indicates a cyberattack or suspicious activity, write an urgent '
+                'Telegram alert (under 1500 chars) including Attacker IP, Attack Type (with MITRE ATT&CK ID), '
+                'Severity, and 2 Immediate Remediation steps.'
+            )
+        },
+        {
+            'role': 'user',
+            'content': f'Analyze these real-time log lines:\n\n{logs_text}'
+        }
+    ])
+    
+    result = response['message']['content'].strip()
+    if result == "SAFE":
+        print("[OK] Normal traffic detected. No threats found.")
+    else:
+        alert_text = "🚨 REAL-TIME SOC ALERT 🚨\n\n" + result
+        print(alert_text)
+        send_telegram_alert(alert_text)
 
-response = ollama.chat(model='qwen2.5-coder:7b', messages=[
-    {
-        'role': 'system',
-        'content': (
-            'You are a Senior SOC Analyst. Analyze the logs and write a short, urgent '
-            'security alert summary (under 1500 characters) for Telegram. List Attacker IPs, '
-            'Attack Types, Severity, and 2 immediate actions.'
-        )
-    },
-    {
-        'role': 'user',
-        'content': f'Analyze this log:\n\n{log_data}'
-    }
-])
+def monitor_log_file():
+    if not os.path.exists(LOG_FILE):
+        open(LOG_FILE, "w").close()
+        
+    print(f"\n🛡️ Real-Time Monitoring Active! Watching '{LOG_FILE}' 24/7...")
+    print("Press Ctrl + C to stop.\n")
+    
+    with open(LOG_FILE, "r", encoding="utf-8") as f:
+        f.seek(0, os.SEEK_END)
+        while True:
+            new_lines = f.readlines()
+            if new_lines:
+                analyze_new_logs(new_lines)
+            time.sleep(2)
 
-alert_text = "🚨 SOC SECURITY ALERT 🚨\n\n" + response['message']['content']
-print(alert_text)
-
-base_url = "https://api." + "telegram.org/bot"
-url = base_url + BOT_TOKEN + "/sendMessage"
-res = requests.post(url, data={"chat_id": CHAT_ID, "text": alert_text})
-
-if res.status_code == 200:
-    print("\n[SUCCESS] Telegram'ыңызга билдирүү ийгиликтүү жиберилди!")
-else:
-    print("\n[ERROR] Ката кетти:", res.text)
+if __name__ == "__main__":
+    monitor_log_file()

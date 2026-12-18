@@ -1,11 +1,12 @@
-# 🛡️ AI-Powered SOC Log Analyzer & Telegram Alert Agent
+# 🛡️ AI-Powered Real-Time SOC Log Analyzer & Telegram Alert Agent
 
-An automated, privacy-first Security Operations Center (SOC) assistant powered by a local LLM (**Qwen 2.5 Coder 7B** via **Ollama**) and Python. It analyzes server logs for malicious activity, maps threats to **MITRE ATT&CK** techniques, generates incident reports, and dispatches real-time alerts to Telegram.
+An automated, privacy-first Security Operations Center (SOC) assistant powered by a local LLM (**Qwen 2.5 Coder 7B** via **Ollama**) and Python. It continuously monitors server logs in real time (`24/7`), maps threats to **MITRE ATT&CK** techniques, and dispatches instant alerts to Telegram.
 
 ## 🚀 Key Features
-* **100% Local & Private:** Uses Ollama to process sensitive security logs locally without sending data to external cloud APIs.
-* **Automated Threat Triage:** Filters out benign traffic (`200 OK`) and detects anomalies such as Directory Traversal, SSH Brute Force, and unauthorized API calls.
-* **Real-Time SOAR Alerting:** Automatically sends concise incident summaries with Attacker IPs, Severity levels, and Immediate Remediation steps via Telegram Bot API.
+* **24/7 Real-Time Log Monitoring:** Continuously tails `server.log` and analyzes incoming entries within seconds without high CPU overhead.
+* **100% Local & Private:** Uses Ollama to process sensitive security logs locally on Apple Silicon / PC without exposing data to external cloud APIs.
+* **Automated Threat Triage:** Filters out benign traffic (`200 OK`) and detects anomalies such as SQL Injection, Directory Traversal, and SSH Brute Force.
+* **Real-Time SOAR Alerting:** Dispatches concise incident summaries with Attacker IPs, Severity levels, and Immediate Remediation steps via Telegram Bot API.
 
 ## 🛠️ Tech Stack
 * **Language:** Python 3
@@ -21,7 +22,7 @@ An automated, privacy-first Security Operations Center (SOC) assistant powered b
    ```bash
    pip3 install -r requirements.txt
    ```
-3. Run the SOC agent and enter your Telegram Bot credentials when prompted:
+3. Start the real-time SOC monitor and enter your Telegram Bot credentials when prompted:
    ```bash
    python3 soc_agent.py
    ```
