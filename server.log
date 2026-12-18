@@ -1,0 +1,6 @@
+2026-12-18 21:30:01 IP 192.168.1.15 - GET /index.html 200 OK
+2026-12-18 21:30:05 IP 192.168.1.20 - POST /login 200 OK (user: aibek)
+2026-12-18 21:30:10 IP 45.134.26.189 - GET /../../etc/passwd 403 Forbidden
+2026-12-18 21:30:12 IP 45.134.26.189 - POST /api/transfer?amount=50000&to=attacker_acc 401 Unauthorized
+2026-12-18 21:30:15 IP 103.21.244.0 - Failed SSH login for 'root' (attempt 15/15)
+2026-12-18 21:30:20 IP 192.168.1.15 - GET /about.html 200 OK
